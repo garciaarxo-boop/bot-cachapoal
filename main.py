@@ -25,7 +25,7 @@ def intermedios(origen, destino):
                 return list(reversed(ruta[i2+1:i1]))
     return []
 
-def hacer_embed(datos, estado):
+def hacer_embed(datos, estado)
     colores = {"Por confirmar": 0xFFAA00, "En curso": 0x00CC66, "Finalizada": 0x808080, "Cancelada": 0xFF0000}
     inter = intermedios(datos["origen"], datos["destino"])
     inter_txt = " - ".join(inter) if inter else "Directo"
