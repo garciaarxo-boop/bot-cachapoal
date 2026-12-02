@@ -70,9 +70,41 @@ class VistaEnCurso(View):
         await interaction.response.edit_message(embed=hacer_embed(self.datos, "Cancelada"), view=None)
 
 @bot.tree.command(name="ruta", description="Crear una ruta nueva")
-@app_commands.describe(maquina="N Maquina Ej: E-02", origen="Ej: Santiago", destino="Ej: Pichilemu", salon="Elige el salon", chofer="Ej: Juan", salida="Ej: 18:30", llegada="Ej: 22:00")
-@app_commands.choices(salon=[app_commands.Choice(name="Salon Cama", value="Salon Cama"), app_commands.Choice(name="Salon Semi", value="Salon Semi"), app_commands.Choice(name="Premium", value="Premium")])
-async def ruta_slash(interaction: discord.Interaction, maquina: str, origen: str, destino: str, salon: app_commands.Choice[str], chofer: str, salida: str, llegada: str):
+CIUDADES = [
+    "Santiago",
+    "Rancagua",
+    "San Fernando",
+    "Pichilemu",
+    "Curicó",
+    "Talca",
+    "Linares",
+    "San Carlos",
+    "Chillán",
+]
+
+@app_commands.choices(
+    origen=[app_commands.Choice(name=c, value=c) for c in CIUDADES],
+    intermedio=[app_commands.Choice(name="Sin intermedio", value="Sin intermedio")] + [app_commands.Choice(name=c, value=c) for c in CIUDADES],
+    destino=[app_commands.Choice(name=c, value=c) for c in CIUDADES],
+    salon=[
+        app_commands.Choice(name="Salon Cama", value="Salon Cama"),
+        app_commands.Choice(name="Salon Semi", value="Salon Semi"),
+        app_commands.Choice(name="Premium", value="Premium"),
+    ],
+)
+@app_commands.command(name="ruta", description="Crear una ruta nueva")
+async def ruta(interaction: discord.Interaction, maquina: str, origen: str, intermedio: str, destino: str, salon: str, chofer: str, salida: str, llegada: str):
+    # acá va tu código del embed que ya tienes
+    # solo asegúrate que muestre:
+    # Máquina: {maquina}
+    # Origen: {origen}
+    # Intermedio: {intermedio}
+    # Destino: {destino}
+    # Salón: {salon}
+    # Chofer: {chofer}
+    # Salida: {salida}
+    # Llegada: {llegada}
+    pass
     if interaction.channel_id != CANAL_SALIDAS:
         await interaction.response.send_message("Solo se usa en #salidas", ephemeral=True)
         return
