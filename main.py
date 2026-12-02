@@ -81,8 +81,14 @@ async def ruta_slash(interaction: discord.Interaction, maquina: str, origen: str
 
 @bot.event
 async def on_ready():
-    await bot.tree.sync()
-    print("Conectado")
+    print(f"Conectado como {bot.user}")
+    try:
+        guild = discord.Object(id=1560755052132433990)
+        bot.tree.copy_global_to(guild=guild)
+        await bot.tree.sync(guild=guild)
+        print("Comandos sincronizados en Nar bus")
+    except Exception as e:
+        print(f"Error sync: {e}")
 
 bot.run(TOKEN)
 
