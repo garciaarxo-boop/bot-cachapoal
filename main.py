@@ -34,5 +34,55 @@ def hacer_embed(datos, estado):
     e.add_field(name="Origen", value=datos["origen"], inline=True)
     e.add_field(name="Destino", value=datos["destino"], inline=True)
     e.add_field(name="Intermedios", value=inter_txt, inline=False)
-    e.add_field(name="Sal
+    e.add_field(name="Salon", value=datos["salon"], inline=True)
+    e.add_field(name="Chofer", value=datos["chofer"], inline=True)
+    e.add_field(name="N Maquina", value=datos["maquina"], inline=True)
+    e.add_field(name="Hora salida", value=datos["salida"], inline=True)
+    e.add_field(name="Hora llegada", value=datos["llegada"], inline=True)
+    e.add_field(name="Estado", value=estado, inline=False)
+    return e
+
+from discord.ui import View, Button
+
+class VistaRuta(View):
+    def __init__(self, datos):
+        super().__init__(timeout=None)
+        self.datos = datos
+    @discord.ui.button(label="Confirmar ruta", style=discord.ButtonStyle.green)
+    async def confirmar(self, interaction: discord.Interaction, button: Button):
+        await interaction.response.edit_message(embed=hacer_embed(self.datos, "En curso"), view=VistaEnCurso(self.datos))
+    @discord.ui.button(label="Cancelar ruta", style=discord.ButtonStyle.red)
+    async def cancelar(self, interaction: discord.Interaction, button: Button):
+        await interaction.response.edit_message(embed=hacer_embed(self.datos, "Cancelada"), view=None)
+    @discord.ui.button(label="Reprogramar ruta", style=discord.ButtonStyle.blurple)
+    async def reprogramar(self, interaction: discord.Interaction, button: Button):
+        await interaction.response.send_message("Escribe de nuevo: /ruta", ephemeral=True)
+
+class VistaEnCurso(View):
+    def __init__(self, datos):
+        super().__init__(timeout=None)
+        self.datos = datos
+    @discord.ui.button(label="Finalizar ruta", style=discord.ButtonStyle.green)
+    async def finalizar(self, interaction: discord.Interaction, button: Button):
+        await interaction.response.edit_message(embed=hacer_embed(self.datos, "Finalizada"), view=None)
+    @discord.ui.button(label="Cancelar ruta", style=discord.ButtonStyle.red)
+    async def cancelar2(self, interaction: discord.Interaction, button: Button):
+        await interaction.response.edit_message(embed=hacer_embed(self.datos, "Cancelada"), view=None)
+
+@bot.tree.command(name="ruta", description="Crear una ruta nueva")
+@app_commands.describe(maquina="N Maquina Ej: E-02", origen="Ej: Santiago", destino="Ej: Pichilemu", salon="Elige el salon", chofer="Ej: Juan", salida="Ej: 18:30", llegada="Ej: 22:00")
+@app_commands.choices(salon=[app_commands.Choice(name="Salon Cama", value="Salon Cama"), app_commands.Choice(name="Salon Semi", value="Salon Semi"), app_commands.Choice(name="Premium", value="Premium")])
+async def ruta_slash(interaction: discord.Interaction, maquina: str, origen: str, destino: str, salon: app_commands.Choice[str], chofer: str, salida: str, llegada: str):
+    if interaction.channel_id != CANAL_SALIDAS:
+        await interaction.response.send_message("Solo se usa en #salidas", ephemeral=True)
+        return
+    datos = {"maquina": maquina, "origen": origen, "destino": destino, "salon": salon.value, "chofer": chofer, "salida": salida, "llegada": llegada}
+    await interaction.response.send_message(embed=hacer_embed(datos, "Por confirmar"), view=VistaRuta(datos))
+
+@bot.event
+async def on_ready():
+    await bot.tree.sync()
+    print("Conectado")
+
+bot.run(TOKEN)
 
